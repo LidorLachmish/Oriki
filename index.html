@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Hagachagayigim shegeligi</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #fff9f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Amatic SC', cursive;
+      padding: 1.8rem;
+      position: relative;
+    }
+
+    /* רקע עדין עם נקודות ורודות קלושות */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: radial-gradient(circle at 20% 35%, rgba(255, 180, 180, 0.623) 1.8%, transparent 2%),
+                        radial-gradient(circle at 75% 80%, rgba(255, 147, 147, 0.438) 1.5%, transparent 1.8%);
+      background-size: 50px 50px, 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .stage {
+      position: relative;
+      width: min(920px, 96vw);
+      height: min(700px, 85vh);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    /* ========== מעטפה אדומה  ========== */
+    .envelope {
+      position: relative;
+      width: min(470px, 78vw);
+      aspect-ratio: 1.45 / 1;
+      background: #9b2a22;
+      background: linear-gradient(145deg, #b83a30, #871f18);
+      border-radius: 32px 32px 26px 26px;
+      box-shadow: 0 28px 50px -18px rgba(90, 25, 18, 0.5),
+                  0 0 0 3px rgba(255, 220, 190, 0.3),
+                  inset 0 1px 4px rgba(255, 215, 170, 0.5);
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1), box-shadow 0.3s, opacity 0.4s;
+      transform-style: preserve-3d;
+    }
+
+    .envelope:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 38px 55px -18px #63150eb3;
+    }
+
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #a63128;
+      background: linear-gradient(145deg, #bf4238, #942820);
+      border-radius: 32px 32px 26px 26px;
+      clip-path: polygon(0% 0%, 100% 0%, 50% 54%);
+      z-index: 5;
+      transform-origin: top center;
+      transition: transform 1s cubic-bezier(0.23, 1, 0.32, 1);
+      box-shadow: inset 0 5px 14px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(255, 200, 140, 0.4);
+    }
+
+    .wax-seal {
+      position: absolute;
+      bottom: 18%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 58px;
+      height: 58px;
+      background: radial-gradient(circle at 40% 35%, #e08672, #b54532);
+      border-radius: 50%;
+      z-index: 12;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3), inset 0 1px 4px rgba(255, 220, 160, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Amatic SC', cursive;
+      font-size: 38px;
+      font-weight: bold;
+      color: #ffe2cc;
+      text-shadow: 0 1px 2px #551a10;
+      transition: all 0.45s ease;
+      pointer-events: none;
+    }
+
+    .wax-seal::after {
+      content: "🤍";
+      font-size: 35px;
+    }
+
+    .envelope.open {
+      transform: translateY(-8px) scale(0.97);
+    }
+
+    .envelope.open .flap {
+      transform: rotateX(-180deg);
+    }
+
+    .envelope.open .wax-seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.2);
+      transition: 0.4s;
+    }
+
+    .envelope.hidden-env {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.92);
+      transition: opacity 0.5s ease, transform 0.5s;
+    }
+
+    /* כשחוזרים למעטפה (מצב רענון) */
+    .envelope.reset-env {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1) translateY(0);
+      transition: opacity 0.5s ease, transform 0.4s ease;
+    }
+
+    /* ========== קלף המכתב – לבן עם נגיעות ורוד רך ========== */
+    .letter-panel {
+      position: absolute;
+      width: min(760px, 92vw);
+      height: min(620px, 78vh);
+      background: #ffffff;
+      background: linear-gradient(135deg, #fffdfa, #fff9f5);
+      border-radius: 20px 38px 38px 38px;
+      box-shadow: 0 45px 70px -28px rgba(70, 25, 18, 0.3),
+                  inset 0 0 0 1px rgba(255, 175, 175, 0.849),
+                  0 0 0 12px rgba(200, 80, 65, 0.08);
+      padding: 2rem 2rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: scale(0.96) translateY(40px);
+      transition: opacity 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.1), transform 0.55s ease-out;
+      pointer-events: none;
+    }
+
+    .letter-panel.visible {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+    }
+
+    .letter-panel.hiding {
+      opacity: 0;
+      transform: scale(0.96) translateY(20px);
+      transition: opacity 0.5s ease, transform 0.4s ease;
+      pointer-events: none;
+    }
+
+    .letter-header {
+      text-align: center;
+      border-bottom: 2px solid #f5ded2;
+      padding-bottom: 0.6rem;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+
+    .letter-header::after {
+      content: "✦";
+      position: absolute;
+      bottom: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1rem;
+      color: #e7b2a0;
+      background: white;
+      padding: 0 10px;
+    }
+
+    .greeting {
+      font-family: 'Amatic SC', cursive;
+      font-size: clamp(2.3rem, 6vw, 3.4rem);
+      font-weight: 700;
+      color: #cd6b58;
+      letter-spacing: 2px;
+      text-shadow: 1px 1px 2px rgba(190, 80, 60, 0.08);
+    }
+
+    .sub-greeting {
+      font-size: 1.2rem;
+      font-family: 'Amatic SC', cursive;
+      color: #e2a08c;
+      margin-top: -6px;
+      font-weight: 400;
+    }
+
+    .scroll-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.3rem 0.6rem;
+      margin: 0.6rem 0 0.2rem;
+      scroll-behavior: smooth;
+    }
+
+    .scroll-content::-webkit-scrollbar {
+      width: 4px;
+      background: #faeae2;
+      border-radius: 20px;
+    }
+
+    .scroll-content::-webkit-scrollbar-thumb {
+      background: #ecc2b2;
+      border-radius: 20px;
+    }
+
+    #msg-core,
+#msg-core span,
+#romanticMsg,
+#romanticMsg span,
+.line,
+.line span {
+  font-size: 2.5rem !important;
+  font-weight: 600 !important;
+}
+
+/* למסכים קטנים */
+@media (max-width: 600px) {
+  #msg-core,
+  #msg-core span,
+  #romanticMsg,
+  #romanticMsg span,
+  .line,
+  .line span {
+    font-size: 1.8rem !important;
+  }
+}
+
+/* למסכים גדולים */
+@media (min-width: 1200px) {
+  #msg-core,
+  #msg-core span,
+  #romanticMsg,
+  #romanticMsg span,
+  .line,
+  .line span {
+    font-size: 3.0rem !important;
+  }
+}
+
+    .line {
+      margin-bottom: 1.1em;
+      opacity: 0;
+      transform: translateY(8px);
+      animation: fadeInUp 0.55s forwards;
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .btn-next {
+      background: rgba(255, 235, 235, 0.9);
+      border: 1.5px solid #f0c0c0;
+      padding: 0.5rem 2rem;
+      border-radius: 60px;
+      font-family: 'Amatic SC', cursive;
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: #c24e4e;
+      cursor: pointer;
+      transition: all 0.25s;
+      width: fit-content;
+      margin: 0.6rem auto 0.2rem;
+      backdrop-filter: blur(2px);
+      letter-spacing: 1.5px;
+    }
+
+    .btn-next:hover {
+      background: #fbe7df;
+      border-color: #e0a2a2;
+      color: #a84d38;
+      transform: scale(0.98);
+      box-shadow: 0 4px 14px rgba(150, 60, 40, 0.1);
+    }
+
+    .btn-next:active {
+      transform: scale(0.96);
+    }
+
+    .whisper {
+      text-align: center;
+      font-size: 1rem;
+      margin-top: 8px;
+      color: #de9e9e;
+      font-weight: 400;
+      font-family: 'Amatic SC', cursive;
+    }
+
+    /* ניצוצות */
+    .sparkle-love {
+      position: fixed;
+      width: 7px;
+      height: 7px;
+      background: #ffa5a5;
+      border-radius: 50%;
+      filter: blur(1px);
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.9;
+      box-shadow: 0 0 15px #ff4a4a, 0 0 4px #ff2a2a;
+      animation: floatHeartSpark 2s ease-out forwards;
+    }
+
+    @keyframes floatHeartSpark {
+      0% {
+        transform: scale(0.2) translateY(0);
+        opacity: 0;
+      }
+      25% {
+        transform: scale(1.2) translateY(-6px);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(0.5) translateY(-55px) translateX(var(--dx, 20px));
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .letter-panel {
+        padding: 1.3rem;
+      }
+      .btn-next {
+        font-size: 1.5rem;
+        padding: 0.4rem 1.3rem;
+      }
+      .greeting {
+        font-size: 2.2rem;
+      }
+      .whisper {
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="stage">
+  <!-- מעטפה אדומה קלאסית -->
+  <div class="envelope" id="premiumEnvelope">
+    <div class="flap"></div>
+    <div class="wax-seal"></div>
+  </div>
+
+  <!-- פאנל המכתב – לבן עם ורוד עדין -->
+  <div class="letter-panel" id="letterPanel">
+    <div class="letter-header">
+      <div class="greeting">לאוריקי</div>
+      <div class="sub-greeting">∞ הפרק המלא שלי ∞</div>
+    </div>
+    <div class="scroll-content">
+      <div id="romanticMsg"></div>
+    </div>
+    <button class="btn-next" id="nextBtnLove">המשפט הבא</button>
+    <div class="whisper">⁕ 🖤 לנצח ולהשמיד את הפח"ע ⁕</div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // נוסח אישי 
+const loveTexts = [
+ "10.5 זה התחיל בזמן פעילות מבצעית.",
+"לא אפליקציה,",
+"לא מסעדה,",
+"בטח לא מקום שמזמין היכרות.",
+"דווקא בים, בניית תמונה, שיחה שבורה עם דיווח בקשר, משימות ותנועה שלא עוצרת לרגע.",
+"שם ראיתי אותך בפעם הראשונה.",
+"החובלת של 37 במוד מבצעי וחיוך עם גומות.",
+"בין מעצרים ותחקירים של אנשים רעים ושקרנים,",
+"שיחה בחדות בזמן טלטולים, קור רוח למרות שבאלי לזרוק את דבגי למים, ומבט שלא מהסס שיביא עוד שאלת זהב.",
+"אבל איכשהו,",
+"בתוך כל הרעש המבצעי הזה,",
+"חיפשתי את המבט שלה ברקע.",
+"כאילו בתוך כל המתח,",
+"לראות אותה בגשר היה יותר מסקרן מהכל.",
+"והיא לא ניסתה להיות מרכז.",
+"לא ביקשה תשומת לב.",
+"אבל הייתה בה נוכחות שקשה להסביר.",
+"שקטה, מדויקת, בטוחה בעצמה.",
+"כזאת שלא צריכה לדבר הרבה,",
+"כדי שירגישו אותה.",
+"כיסאות קרובים בגשר.",
+"והיא שאלה אותי מאיפה אני ומה הרקע שלי.",
+"לרגעים נדמה שהחיילים שלה התחילו איתי יותר ממנה.",
+"ציח שמעמיד פנים שהוא העיקר,",
+"אבל שום טקסט בו לא סקרן יותר ממנה.",
+"יש לה עיניים טובות (שיש בהן נפש).",
+"לא רק שרואות,",
+"כאלה שמדברות בלי לשאול,",
+"שיש בהן מעבר למה שנאמר בקול.",
+"ויש לה חיוך.",
+"כזה שלא סתם מופיע,",
+"חיוך שמעורר הדדיות,",
+"ורצון לומר עוד משהו,",
+"רק כדי לראות אותו נשאר.",
+"אז דיברנו.",
+"לאט,",
+"ממש בקטנה,",
+"זרים שלא ממהרים להכיר באמת,",
+"אבל נראלי עם סקרנות לגלות.",
+"התנועות שלה שקטות,",
+"מנומסות, עדינות.",
+"לא מתאמצות להרשים,",
+"אבל כן מצליחות להעביר.",
+"יש בהן רגש שמוביל,",
+"לא כוח שמנסה להוכיח,",
+"כאילו הגוף שלה מדבר בשפה,",
+"שהרגש כבר מבין מזמן.",
+"והאינטליגנציה ",
+"לא צריך לחפש אותה,",
+"היא שם, גם פיזית.",
+"היא משתקפת דרך המילים,",
+"דרך הדיוק,",
+"דרך הדרך שבה היא אומרת דברים.",
+"היה רגע מוזר שהיא ביקשה לגעת לחייל שלה בשפם.",
+"מנסה להקשיב ולהבין גם את מה שלא נאמר אבל מורגש.",
+"מושבניקית, מתל עדשים, גם רפול משם.",
+"יש לה סטייל וסגנון.",
+"לא עוד העתק,",
+"לא עוד טרנד,",
+"גם לא של פלגה 916.",
+"משהו אישי שזאת היא,",
+"שהיא לא מנסה להיות משהו.",
+"היא פשוט כזאת.",
+
+"11.5",
+
+"הייתה בדיון בפלגת 916.",
+"דיון תלונות רגיל לכאורה,",
+"עוד חדר, עוד דיבורים, עוד תלונות בין בקשיות למפקדים.",
+
+"אבל מבחינתי,",
+"היא הייתה מרכז העניין.",
+
+"לא בגלל שהיא ניסתה להיות,",
+"אלא בגלל שהעיניים שלי שוב חיפשו אותה באופן טבעי.",
+
+"יש אנשים,",
+"שגם כשהם רק נמצאים בחדר,",
+"הם משנים את כל התחושה שבו.",
+
+"ואורי כזאת.",
+
+"איכשהו, מבלי להכיר עדיין,",
+"סיפרתי לה מידע מודיעיני אמיתי.",
+"בוטח בה באמת.",
+"לא ספרתי בזמן אמת כמה דיברנו בחוץ על כסא בחום,",
+"אבל הגוף ידע ",
+"משהו כאן לא רגיל.",
+"רוצה להישאר עוד זמן.",
+
+"כי שיחה רגילה ידידותית לא נמשכת ככה.",
+"והיא הזמינה אותי להצטרף אליה לאכול עם עוד חובל.",
+"קצת מוזר,",
+
+"ועם אורי,",
+"זה מרגיש כאילו אין גבולות לשיח,",
+"כאילו כל נושא הוא רק דלת לעוד חדר,",
+"ועוד חדר,",
+"ועוד אחד ",
+"שבטבעיות נכנסים אליו בכנות.",
+
+"18 במאי: השיחה השלישית הייתה כבר אחרת לגמרי.",
+
+"אתמול.",
+
+"היא קנתה לי גלידת גומי,",
+"מחווה קטנה ומצחיקה,",
+"שמרגישה גדולה יותר ממה שהיא.",
+
+"ואני קניתי בשקם כל מה שהיה בערך ",
+"חטיפים מתוקים,",
+"מלוחים,",
+"מים בטעמים שונים,",
+"כאילו רציתי שלא יחסר שום דבר ללילה הזה.",
+
+"ודיברנו כל הלילה.",
+"לילה לבן.",
+
+"זאת הייתה רק הפעם השלישית שנפגשנו,",
+"אבל זה לא הרגיש כמו התחלה שטחית.",
+
+"דיברנו על סיפורי רקע,",
+"על ילדות,",
+"על משפחה; אבא שלה נשמע מגניב והיא מאוד קרובה לאמא.",
+"על חוויות שעיצבו אותנו.",
+"שאין ספק האקסים שלה היו דומיננטיים בדרך.",
+
+"על זיכרונות טובים,",
+"ועל כאלה שכואבים גם כשהם רחוקים.",
+
+"על בעלי חיים,",
+"על הכלב שלה,",
+"על רכבים,",
+"כי איך לא ",
+"היא גם נוסעת על ג'יפ,",
+"ויורדת לבד צוקים.",
+"על סרטים,",
+"כשהז'אנר האהוב עליה חונה באותה שריטה כמו שלי.",
+"ועל כל הדברים הקטנים שבדרך כלל לוקח זמן להגיע אליהם.",
+"והשיחה לא הרגישה כמו רשימת נושאים.",
+"היא הרגישה כמו פתיחת דלתות.",
+
+"עוד זיכרון,",
+"עוד מחשבה,",
+"עוד שכבה שמתגלה בלי לחץ.",
+
+"והיה שם משהו נעים בשקט בינינו.",
+"לא צורך להרשים,",
+"לא לייצר דמות,",
+"רק להיות ולגלות.",
+
+"והתנשקנו.",
+
+"לא מתוך רגע דרמטי של סרט,",
+"לא מתוך רעש גדול ",
+"אלא מתוך קרבה שנבנתה לאורך הלילה,",
+"בשיחות, במבטים, בצחוקים הקטנים,",
+"בתחושה הזאת,",
+"שמשהו כאן אמיתי.",
+
+"ואולי מוקדם להגדיר.",
+"ואולי לא צריך למהר לקרוא לזה בשם.",
+
+"אבל יש רגעים,",
+"שהלב מזהה לפני שהמוח מספיק להסביר.",
+
+"דיברנו על אמונה ",
+"לא כסיסמה, אלא כמשהו חי, נושם, לפעמים מתערער,",
+"אבל נמצא שם, גם אם בספק.",
+
+"זיכרונות ",
+"כאלה שמשאירים חותם גם כשלא מחלימים מהם.",
+
+"על חוויות,",
+"שמגדירות אותנו בלי שבחרנו,",
+"ועל ידע, על אמנות, על אנשים שהשאירו סימנים ",
+"כאילו אנחנו מרכיבים פאזל של חוויות,",
+"בלי לראות עדיין את התמונה המלאה,",
+"אבל מרגיש שהיא מתקרבת.",
+
+"ודיברנו על המציאות,",
+"ועל כל מה שביניהם ",
+"כאילו אין נושא 'גדול מדי' או 'אישי מדי',",
+"כאילו נוצר שם מרחב,",
+"שבו מותר פשוט להיות.",
+"וזה לא רק מה שנאמר ",
+"זה איך שזה נאמר.",
+
+"איך שתיקה לא הייתה מביכה,",
+"של רגע להפנים ולהרגיש.",
+"איך צחוק מתגלגל בין לבין והגיע בדיוק בזמן.",
+"איך גם כשגילינו מחדש,",
+"זה הרגיש כמו חיבור, לא כמו מרחק.",
+"ויש רגע כזה,",
+"באמצע שיחה ארוכה מדי בשביל להיות מקרית,",
+"שבו משהו בפנים לוחש:",
+"שזה אחר.",
+"לא 'עוד היכרות',",
+"לא 'עוד ניסיון',",
+"אלא משהו שמבקש להעמיק,",
+"להישאר,",
+"להיבנות.",
+"איך משהו בי נפתח, אבל באופן שונה הפעם.",
+"לאט עדיין, אבל אמיתי.",
+"ואולי זה עדיין עדין,",
+"ואולי מוקדם לקרוא לזה בשם,",
+"אבל יש תחושה,",
+"שמשהו כאן מתחיל להרגיש,",
+"בקצב אחר.",
+"לא רועש,",
+"לא דרמטי,",
+"אבל עמוק.",
+"רק להמשיך להיות.",
+
+"שיח שלא צועקים 'הנה אני',",
+"לגלות בחום שמורגש מעבר לקו.",
+
+"השיחה נגמרה ",
+"כל הלילה,",
+"שלא מרגיש שבאמת 'נגמר'.",
+"צריכים ללכת ללוז בוקר.",
+"יש כבר אור ראשון,",
+"אבל משהו נשאר פתוח,",
+"כמו דלת שלא נסגרה עד הסוף.",
+"מחייך עכשיו וחוזר לרגעים קטנים,",
+"למשפט שאמרת כבדרך אגב,",
+"אבל נחת אצלי עמוק,",
+"לצחוק שלך שנשאר תלוי באוויר,",
+"גם אחרי שהשתיקה חזרה.",
+"זה מוזר ",
+"איך מישהי שהכרתי לפני רגע כמעט,",
+"מתחילה להיות נוכחת לי בתוך היום ובטבעיות,",
+"כאילו זה בדיוק הזמן.",
+"משהו רגוע,",
+"משהו יציב,",
+"משהו שמרגיש… נכון.",
+"ואני לא ממהר לפרש את זה,",
+"לא ממהר להדביק לזה שם גדול מדי,",
+"אבל אני כן מספיק כנה עם עצמי להבין,",
+"שאת מיוחדת כמו שאת,",
+"ויש משהו.",
+"שהייתי מבקש להאט את הזמן איתך.",
+"משהו שלא דוחף קדימה,",
+
+"אבל להכיר עוד שכבה,",
+"לשמוע עוד זווית,",
+"להעמיק, להרגיש ולגלות עוד פינה,",
+"שעדיין לא.",
+
+"ואני לא יודע לאן זה ילך,",
+"אבל אני כן יודע,",
+"שאני רוצה ללכת לשם איתך.",
+];
+
+    
+    // DOM elements
+    const envelope = document.getElementById('premiumEnvelope');
+    const panel = document.getElementById('letterPanel');
+    const msgBox = document.getElementById('romanticMsg');
+    const nextButton = document.getElementById('nextBtnLove');
+    
+    let currentLine = 0;
+    let isOpen = false;
+    let isTyping = false;
+    let isFinished = false;      // האם הסתיימו כל המשפטים?
+    let isClosing = false;       // מונע לחיצות כפולות במהלך סגירה
+    
+    // אפקט ניצוץ
+    function createSparkle() {
+      const spark = document.createElement('div');
+      spark.className = 'sparkle-love';
+      const randX = Math.random() * window.innerWidth;
+      const randY = Math.random() * window.innerHeight * 0.7 + window.innerHeight * 0.15;
+      spark.style.left = randX + 'px';
+      spark.style.top = randY + 'px';
+      const dxMove = (Math.random() - 0.5) * 70;
+      spark.style.setProperty('--dx', dxMove + 'px');
+      document.body.appendChild(spark);
+      setTimeout(() => spark.remove(), 2000);
+    }
+    
+    function sparkleBurst(count = 2) {
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => createSparkle(), i * 90);
+      }
+    }
+    
+    // הקלדה איטית
+    function typeLoveText(text, element) {
+      return new Promise((resolve) => {
+        let pos = 0;
+        element.textContent = '';
+        function addChar() {
+          if (pos < text.length) {
+            element.textContent += text[pos];
+            pos++;
+            if (text[pos] === ' ' || text[pos] === ',' || Math.random() > 0.88) {
+              sparkleBurst(1);
+            }
+            setTimeout(addChar, 48);
+          } else {
+            resolve();
+          }
+        }
+        addChar();
+      });
+    }
+    
+    // הצגת המשפט הבא
+    async function showNextLine() {
+      if (isTyping || isClosing) return;
+      if (isFinished) {
+        // מצב "אהבה אינסופית" – סוגרים את המכתב וחוזרים למעטפה
+        await closeLetterAndReset();
+        return;
+      }
+      
+      if (currentLine >= loveTexts.length) {
+        // סיום המכתב: משנים את הכפתור ל"אהבה אינסופית" ומסמנים כ-finished
+        isFinished = true;
+        nextButton.innerHTML = 'כי אני מוכן';
+        sparkleBurst(6);
+        // מוסיפים אפקט קטן: אפשר גם להשאיר ככה, לא קורא שורות נוספות
+        return;
+      }
+      
+      isTyping = true;
+      const lineDiv = document.createElement('div');
+      lineDiv.className = 'line';
+      const span = document.createElement('span');
+      lineDiv.appendChild(span);
+      msgBox.appendChild(lineDiv);
+      
+      await typeLoveText(loveTexts[currentLine], span);
+      currentLine++;
+      isTyping = false;
+      
+      // גלילה אוטומטית
+      const scrollArea = document.querySelector('.scroll-content');
+      if (scrollArea) {
+        setTimeout(() => {
+          scrollArea.scrollTo({ top: scrollArea.scrollHeight, behavior: 'smooth' });
+        }, 60);
+      }
+      
+      // אם אחרי הקלדה זו סיימנו את כל המשפטים
+      if (currentLine === loveTexts.length) {
+        isFinished = true;
+        nextButton.innerHTML = 'כי אני מוכן';
+        sparkleBurst(5);
+      } else {
+        nextButton.innerHTML = 'למשפט הבא';
+      }
+    }
+    
+    // פונקציה שסוגרת את המכתב וחוזרת למעטפה, מאפסת את המצב
+    async function closeLetterAndReset() {
+      if (isClosing) return;
+      isClosing = true;
+      
+      // הסתרת הפאנל עם אנימציה חלקה
+      panel.classList.remove('visible');
+      panel.classList.add('hiding');
+      
+      // ניצוצות פרידה קטנים
+      sparkleBurst(4);
+      
+      // לאחר שהפאנל התעמעם, מראים את המעטפה מחדש ומאפסים משתנים
+      setTimeout(() => {
+        // מאפסים את תוכן המכתב
+        msgBox.innerHTML = '';
+        currentLine = 0;
+        isFinished = false;
+        isOpen = false;
+        isTyping = false;
+        
+        // משחזרים את המעטפה: מסירים hidden-env, מוסיפים reset-env ומסירים class open
+        envelope.classList.remove('hidden-env', 'open');
+        envelope.classList.add('reset-env');
+        
+        // משנים את הכפתור חזרה למצב התחלתי
+        nextButton.innerHTML = 'למקרה שתרצי להפעיל מחדש';
+        nextButton.style.opacity = '1';
+        nextButton.style.pointerEvents = 'auto';
+        
+        // מסירים את ה-hiding מהפאנל ומכינים אותו לפתיחה עתידית
+        panel.classList.remove('hiding');
+        
+        // טיפה עיכוב קטן להסרת reset-env (כדי שהאנימציה תהיה חלקה)
+        setTimeout(() => {
+          envelope.classList.remove('reset-env');
+        }, 100);
+        
+        isClosing = false;
+      }, 550);
+    }
+    
+    // פתיחת המעטפה
+    function openEnvelopeMagic() {
+      if (isOpen || isClosing) return;
+      isOpen = true;
+      envelope.classList.add('open');
+      
+      setTimeout(() => {
+        envelope.classList.add('hidden-env');
+        panel.classList.add('visible');
+        setTimeout(() => {
+          if (currentLine === 0 && !isFinished && !isTyping) {
+            showNextLine();
+          }
+        }, 180);
+      }, 600);
+    }
+    
+    // אירועי לחיצה
+    envelope.addEventListener('click', () => {
+      if (!isOpen && !isClosing) openEnvelopeMagic();
+    });
+    
+    function onNext() {
+      if (!isOpen) {
+        openEnvelopeMagic();
+        return;
+      }
+      if (isTyping || isClosing) return;
+      
+      if (isFinished) {
+        // לחיצה על "אהבה אינסופית" – סוגרת את המכתב ומחזירה למעטפה
+        closeLetterAndReset();
+      } else {
+        showNextLine();
+      }
+    }
+    
+    nextButton.addEventListener('click', onNext);
+    nextButton.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      onNext();
+    });
+    envelope.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      if (!isOpen && !isClosing) openEnvelopeMagic();
+    });
+    
+    // גלילה אוטומטית בעת הוספת תוכן
+    const observer = new MutationObserver(() => {
+      const scrollDiv = document.querySelector('.scroll-content');
+      if (scrollDiv && panel.classList.contains('visible') && !isClosing) {
+        scrollDiv.scrollTo({ top: scrollDiv.scrollHeight, behavior: 'smooth' });
+      }
+    });
+    observer.observe(msgBox, { childList: true, subtree: true });
+    
+    // ניצוצות ראשוניים
+    setTimeout(() => {
+      if (!isOpen) sparkleBurst(2);
+    }, 500);
+  })();
+</script>
+</body>
+</html>
